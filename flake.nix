@@ -6,7 +6,7 @@
   outputs = {nixpkgs, ...}: let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
-    pname = "main"; # Also change in CMakeLists.txt
+    pname = "maze-generator"; # Also change in CMakeLists.txt
     version = "0.1.0";
     src = ./.;
     linux = pkgs.clangStdenv.mkDerivation {
