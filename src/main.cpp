@@ -12,13 +12,19 @@ int **genmaze() {
   return maze;
 }
 
-int main() {
-  int **maze = genmaze();
+void print_maze(int **maze) {
   for (int i = 0; i < 25; i++) {
     for (int j = 0; j < 25; j++)
       cout << maze[i][j] << ", ";
     cout << '\n';
   }
+}
+
+void set_point(int **maze, int x, int y, int val) { maze[y][x] = val; }
+
+int main() {
+  int **maze = genmaze();
+  print_maze(maze);
   delete maze;
   return 0;
 }
