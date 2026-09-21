@@ -6,10 +6,10 @@
   outputs = {nixpkgs, ...}: let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
-    pname = "maze-generator"; # Also change in CMakeLists.txt
+    pname = "main"; # Also change in CMakeLists.txt
     version = "0.1.0";
     src = ./.;
-    linux = pkgs.stdenv.mkDerivation {
+    linux = pkgs.clangStdenv.mkDerivation {
       inherit pname;
       inherit version;
       inherit src;
@@ -21,7 +21,7 @@
         # Librarys/Deps
       ];
     };
-    winPkgs = pkgs.pkgsCross.mingwW64;
+    winPkgs = pkgs.pkgsCross.mingwW64.clangStdenv;
     windows = winPkgs.stdenv.mkDerivation {
       inherit pname;
       inherit version;
@@ -42,9 +42,8 @@
       windows = windows;
     };
 
-    devShells.${system}.default = pkgs.mkShell {
+    devShells.${system}.default = pkgs.mkShell.override {stdenv = pkgs.clangStdenv;} {
       packages = with pkgs; [
-        gcc
         clang-tools
         cmake
         (pkgs.writeShellScriptBin "run" ''
@@ -52,20 +51,12 @@
           cmake --build build
           ./build/${pname}
         '') # For debug
-        (pkgs.writeShellScriptBin "build" ''
-          rm -rf build
-          nix build .#linux
-        '')
-        (pkgs.writeShellScriptBin "build-win" ''
-          rm -rf build
-          nix build .#windows
-        '')
-        (pkgs.writeShellScriptBin "run-nix" ''
-          rm -rf build
-          nix run .#linux
-        '')
+        (pkgs.writeShellScriptBin "build" "nix build .#linux")
+        (pkgs.writeShellScriptBin "build-win" "nix build .#windows")
+        (pkgs.writeShellScriptBin "nix-run" "nix run .#linux")
       ];
       shellHook = ''
+        cmake -B build
         echo "Entering c++ environment"
       '';
     };
