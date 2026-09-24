@@ -54,6 +54,10 @@
         (pkgs.writeShellScriptBin "build" "nix build .#linux")
         (pkgs.writeShellScriptBin "build-win" "nix build .#windows")
         (pkgs.writeShellScriptBin "nix-run" "nix run .#linux")
+        (pkgs.writeShellScriptBin "fmt" ''
+          clang-format-unwrapped -i ./src/*.cpp
+          clang-format-unwrapped -i ./include/*.h
+        '')
       ];
       shellHook = ''
         cmake -B build
